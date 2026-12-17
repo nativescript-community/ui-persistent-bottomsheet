@@ -81,8 +81,38 @@ function transformAnimationValues({ translateX, translateY, scaleX, scaleY, ...v
 }
 
 export interface BottomSheetEventData extends EventData {
+    /** `animate` / `animated`: the step position (dp) the sheet goes to */
+    position?: number;
     duration?: number;
 }
+
+/**
+ * The attributes of a `<bottomsheet>`: the JSX typings of the svelte5 binding are built from this interface, so a
+ * property is an element attribute when it is declared here. Merged into `PersistentBottomSheet` below.
+ */
+export interface PersistentBottomSheetProperties {
+    /** the sheet content. In a template: `prop:bottomSheet` on the view */
+    bottomSheet: View;
+    /** the id of the list the sheet hands its scroll to */
+    scrollViewId: string;
+    /** the list the sheet hands its scroll to (set from `scrollViewId`). In a template: `prop:scrollView` on the view */
+    scrollView: ScrollView;
+    /** iOS: the list scrolls at every step (by default only at the full one, below it the finger moves the sheet). Dragged down at its top, it still moves the sheet down */
+    scrollAtAnyStep: boolean;
+    backdropColor: Color;
+    /** the index in `steps` the sheet is at (mutable) */
+    stepIndex: number;
+    /** the heights (dp) the sheet snaps to */
+    steps: number[];
+    panGestureOptions: PanGestureHandlerOptions & { gestureId?: number };
+    gestureEnabled: boolean;
+    /** seconds of velocity added to where the finger released the sheet: a hard fling can skip steps */
+    dragToss: number;
+    /** dp/s above which a release is a fling: the sheet goes to the next step in the direction of the fling */
+    flingVelocity: number;
+    translationFunction?: (delta: number, max: number, progress: number) => { bottomSheet?: AnimationDefinition; backDrop?: AnimationDefinition };
+}
+export interface PersistentBottomSheet extends PersistentBottomSheetProperties {}
 
 export const scrollViewProperty = new Property<PersistentBottomSheet, string>({
     name: 'scrollViewId',
@@ -117,14 +147,11 @@ export const translationFunctionProperty = new Property<PersistentBottomSheet, F
 
 @CSSType('PersistentBottomSheet')
 export class PersistentBottomSheet extends AbsoluteLayout {
-    public bottomSheet: View;
-    public scrollViewId: string;
-    /** iOS: the list scrolls at every step (by default only at the full one, below it the finger moves the sheet). Dragged down at its top, it still moves the sheet down */
-    public scrollAtAnyStep = false;
+    public scrollAtAnyStep: boolean = false;
     // isPanning = false;
-    public backdropColor = null;
+    public backdropColor: Color = null;
 
-    public stepIndex = 0;
+    public stepIndex: number = 0;
     public panGestureOptions: PanGestureHandlerOptions & { gestureId?: number } = null;
 
     private backDrop: View;
@@ -157,7 +184,7 @@ export class PersistentBottomSheet extends AbsoluteLayout {
     private _translationY = -1;
     /** iOS: the bottom safe area (px) the closed sheet was hidden under: it changes with a toolbar of the page, and the sheet peeks or goes too far if it is not hidden again */
     private hiddenSafeAreaBottom = 0;
-    public gestureEnabled = true;
+    public gestureEnabled: boolean = true;
     private _scrollView: ScrollView;
     private _isScrollEnabled = true;
 
@@ -168,10 +195,8 @@ export class PersistentBottomSheet extends AbsoluteLayout {
 
     private _allowBottomSheetAdd = false;
 
-    /** seconds of velocity added to where the finger released the sheet: a hard fling can skip steps */
-    public dragToss = 0.05;
-    /** dp/s above which a release is a fling: the sheet goes to the next step in the direction of the fling */
-    public flingVelocity = DEFAULT_FLING_VELOCITY;
+    public dragToss: number = 0.05;
+    public flingVelocity: number = DEFAULT_FLING_VELOCITY;
 
     constructor() {
         super();
@@ -200,7 +225,6 @@ export class PersistentBottomSheet extends AbsoluteLayout {
     }
 
     // nativeGestureHandler: PanGestureHandler;
-    translationFunction?: (delta: number, max: number, progress: number) => { bottomSheet?: AnimationDefinition; backDrop?: AnimationDefinition };
     protected initGestures() {
         // iOS: the pan gesture handler (the header) and the pan of the scroll view (the list) drive the sheet, the touch events are not needed
         if (this.scrollView && __ANDROID__) {

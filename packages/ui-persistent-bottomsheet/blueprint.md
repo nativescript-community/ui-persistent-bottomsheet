@@ -165,6 +165,31 @@ Then in your component, add the following:
 ```
 For a more complete example, look in the `demo-svelte` directory.
 
+## Usage in Svelte 5
+
+For `@nativescript-community/svelte-native` 5. This one import gives the element and the typings of `<bottomsheet>`, so `svelte-check` knows its attributes (`PersistentBottomSheetProperties`) and events (`on:dragStart`, `on:animate`, `on:animated`, `on:stepIndexChange`):
+
+```typescript
+import PersistentBottomSheetElement from '@nativescript-community/ui-persistent-bottomsheet/svelte5';
+PersistentBottomSheetElement.register();
+```
+
+The markup is the one of the Svelte section above. To use another tag name (names are case insensitive: `mySheet` is `mysheet`), register the class yourself and type the tag:
+
+```typescript
+import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
+import type { PersistentBottomSheetAttributes } from '@nativescript-community/ui-persistent-bottomsheet/svelte5';
+
+registerNativeViewElement('mySheet', () => require('@nativescript-community/ui-persistent-bottomsheet').PersistentBottomSheet);
+declare global {
+    namespace svelteNative.JSX {
+        interface IntrinsicElements {
+            mySheet: PersistentBottomSheetAttributes;
+        }
+    }
+}
+```
+
 ## Usage in React
 
 Register the plugin in your `app.ts`.
