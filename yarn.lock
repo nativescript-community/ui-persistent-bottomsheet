@@ -4261,12 +4261,12 @@ __metadata:
 
 "@nativescript-community/template-snippet@file:demo-snippets::locator=root-workspace-0b6124%40workspace%3A.":
   version: 0.0.1
-  resolution: "@nativescript-community/template-snippet@file:demo-snippets#demo-snippets::hash=3bfb93&locator=root-workspace-0b6124%40workspace%3A."
+  resolution: "@nativescript-community/template-snippet@file:demo-snippets#demo-snippets::hash=0fb6b4&locator=root-workspace-0b6124%40workspace%3A."
   dependencies:
     "@nativescript-community/gesturehandler": "npm:^2.0.43"
     "@nativescript-community/ui-collectionview": "npm:^6.0.16"
     "@nativescript-community/ui-persistent-bottomsheet": "npm:*"
-  checksum: 10/b38c9afd24b70b5ebdfcce82d5e90c5b65c35ea787b62abd490d2546e04e009658f2b3a2da9baf30f0f000667957ae2dc07349e1700c2846a2b9accecdb45809
+  checksum: 10/f76373d6b9bddfcc045f7bf66ceefa0c32c51cd3a86c1cdb5dd8e0d965461bec7bff4c53e94bc6d291c92c5b3b6d90b323050ba7430f0abf7cefed94aeabbcc8
   languageName: node
   linkType: hard
 
